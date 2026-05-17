@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import time
-from typing import Any, Optional
+from typing import Any
 
 import google.generativeai as genai
 from loguru import logger
@@ -77,13 +77,13 @@ def call_gemini_flash(
     _ensure_configured()
 
     model = genai.GenerativeModel(
-        model_name="gemini-3.1-flash",
+        model_name="gemini-2.5-flash",
         system_instruction=system_prompt,
-        generation_config=genai.GenerationConfig(
-            temperature=temperature,
-            max_output_tokens=max_output_tokens,
-            response_mime_type="application/json",
-        ),
+        generation_config={  # type: ignore
+            "temperature": temperature,
+            "max_output_tokens": max_output_tokens,
+            "response_mime_type": "application/json",
+        },
     )
 
     response = model.generate_content(user_prompt)
@@ -115,12 +115,12 @@ def call_gemini_pro(
     _ensure_configured()
 
     model = genai.GenerativeModel(
-        model_name="gemini-3.1-pro",
+        model_name="gemini-2.5-pro",
         system_instruction=system_prompt,
-        generation_config=genai.GenerationConfig(
-            temperature=temperature,
-            max_output_tokens=max_output_tokens,
-        ),
+        generation_config={  # type: ignore
+            "temperature": temperature,
+            "max_output_tokens": max_output_tokens,
+        },
     )
 
     response = model.generate_content(user_prompt)
@@ -140,32 +140,25 @@ def _extract_text(response) -> str:
     Returns:
         Combined text content from all non-thinking parts.
     """
-    # Try the simple path first
     try:
-        text = response.text
-        if text:
-            return text
+        if response.text:
+            return response.text
     except (ValueError, AttributeError):
         pass
 
-    # Fall back to extracting from parts directly
+    # Fallback for thinking-mode Pro responses
     if response.candidates:
         candidate = response.candidates[0]
         if hasattr(candidate, 'content') and candidate.content:
-            parts = candidate.content.parts
             text_parts = []
-            for part in parts:
-                # Skip thinking/thought parts
-                if hasattr(part, 'thought') and part.thought:
+            for part in getattr(candidate.content, 'parts', []):
+                if getattr(part, 'thought', False):
                     continue
-                if hasattr(part, 'text') and part.text:
+                if getattr(part, 'text', None):
                     text_parts.append(part.text)
             if text_parts:
                 return "\n".join(text_parts)
 
-    # Check if there's a safety block or other issue
-    if response.candidates:
-        candidate = response.candidates[0]
         finish_reason = getattr(candidate, 'finish_reason', None)
         safety_ratings = getattr(candidate, 'safety_ratings', None)
         raise ValueError(
@@ -173,7 +166,9 @@ def _extract_text(response) -> str:
             f"safety_ratings={safety_ratings}"
         )
 
-    raise ValueError(f"No candidates in response. prompt_feedback={response.prompt_feedback}")
+    raise ValueError(
+        f"No candidates in response. prompt_feedback={response.prompt_feedback}"
+    )
 
 
 def parse_json_response(text: str) -> dict[str, Any]:
@@ -190,53 +185,50 @@ def parse_json_response(text: str) -> dict[str, Any]:
     Raises:
         json.JSONDecodeError: If response is not valid JSON.
     """
-    import re
 
     cleaned = text.strip()
 
-    # Strip markdown code fences if present
+    # Strip markdown code fences
     if cleaned.startswith("```"):
         lines = cleaned.split("\n")
-        lines = [l for l in lines if not l.strip().startswith("```")]
-        cleaned = "\n".join(lines)
+        lines = [line for line in lines if not line.strip().startswith("```")]
+        cleaned = "\n".join(lines).strip()
 
-    # Try direct parse first
+    # Try direct parse
     try:
         return json.loads(cleaned)
     except json.JSONDecodeError:
         pass
 
-    # Try to extract JSON object from mixed text (thinking + json)
-    match = re.search(r'\{[^{}]*(?:\{[^{}]*\}[^{}]*)*\}', cleaned, re.DOTALL)
-    if match:
-        try:
-            return json.loads(match.group(0))
-        except json.JSONDecodeError:
-            pass
+    # Find first { and walk to its matching }
+    start = cleaned.find('{')
+    if start < 0:
+        raise json.JSONDecodeError("No JSON object found", cleaned, 0)
 
-    # Last resort: find the last { and try from there
-    last_brace = cleaned.rfind('{')
-    if last_brace >= 0:
-        candidate = cleaned[last_brace:]
-        # Try to balance braces
-        depth = 0
-        end = -1
-        for i, ch in enumerate(candidate):
-            if ch == '{':
-                depth += 1
-            elif ch == '}':
-                depth -= 1
-                if depth == 0:
-                    end = i + 1
-                    break
-        if end > 0:
-            try:
-                return json.loads(candidate[:end])
-            except json.JSONDecodeError:
-                pass
+    depth = 0
+    in_string = False
+    escape = False
+    for i in range(start, len(cleaned)):
+        ch = cleaned[i]
+        if escape:
+            escape = False
+            continue
+        if ch == '\\':
+            escape = True
+            continue
+        if ch == '"' and not escape:
+            in_string = not in_string
+            continue
+        if in_string:
+            continue
+        if ch == '{':
+            depth += 1
+        elif ch == '}':
+            depth -= 1
+            if depth == 0:
+                return json.loads(cleaned[start:i+1])
 
-    # Nothing worked — raise with original text
-    raise json.JSONDecodeError(f"Could not extract JSON from response", cleaned, 0)
+    raise json.JSONDecodeError("Unbalanced JSON", cleaned, 0)
 
 
 class RateLimiter:

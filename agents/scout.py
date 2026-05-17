@@ -14,20 +14,15 @@ Each source is wrapped in try/except — if one fails, others continue.
 from __future__ import annotations
 
 import asyncio
-import json
-from pathlib import Path
-from typing import Any, Optional
+from typing import Optional
 
 import aiohttp
-import requests
 from loguru import logger
 
 from config.settings import (
     SERPAPI_KEY,
-    TARGET_ROLES,
     TARGET_COMPANIES_PATH,
     ATS_CACHE_PATH,
-    DATA_DIR,
 )
 from models.schemas import RawJob, JobSource, TargetCompany
 from utils.helpers import load_json_file, save_json_file
@@ -115,12 +110,16 @@ async def _search_serpapi(
         return []
 
 
+SERPAPI_QUERIES: list[tuple[str, str]] = [
+    ("AI Engineer", "India"),
+    ("Generative AI Engineer", "India"),
+    ("ML Engineer remote", "India"),
+    ("LLM Engineer", "Remote"),
+]
+
 async def _search_all_serpapi(session: aiohttp.ClientSession) -> list[RawJob]:
     """Run SerpAPI searches for all target role keywords."""
-    tasks = []
-    for role in TARGET_ROLES:
-        tasks.append(_search_serpapi(session, f"{role} India"))
-        tasks.append(_search_serpapi(session, f"{role} remote"))
+    tasks = [_search_serpapi(session, q, loc) for q, loc in SERPAPI_QUERIES]
 
     results = await asyncio.gather(*tasks, return_exceptions=True)
     all_jobs: list[RawJob] = []
@@ -386,12 +385,6 @@ async def _fetch_remoteok(session: aiohttp.ClientSession) -> list[RawJob]:
                 if not isinstance(item, dict):
                     continue
 
-                tags = item.get("tags", [])
-                if isinstance(tags, list):
-                    tags_str = ", ".join(tags)
-                else:
-                    tags_str = str(tags)
-
                 jobs.append(
                     RawJob(
                         source=JobSource.REMOTEOK,
@@ -439,7 +432,8 @@ async def run_scout() -> list[RawJob]:
 
     all_jobs: list[RawJob] = []
 
-    async with aiohttp.ClientSession() as session:
+    connector = aiohttp.TCPConnector(limit=10, limit_per_host=5)
+    async with aiohttp.ClientSession(connector=connector) as session:
         # Run all sources in parallel
         tasks = []
 

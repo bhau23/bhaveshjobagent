@@ -7,18 +7,41 @@ Falls back gracefully if API key is not set or quota exhausted.
 
 from __future__ import annotations
 
-from typing import Optional
 
 import requests
 from loguru import logger
 
-from config.settings import HUNTER_API_KEY
+from config.settings import HUNTER_API_KEY, DATA_DIR
 from models.schemas import ScoredJob, EnrichedJob
 
 
 # ── Hunter.io ──────────────────────────────────────────────────
 
-_hunter_calls_today: int = 0
+HUNTER_COUNTER_PATH = DATA_DIR / "hunter_counter.json"
+
+def _load_hunter_count() -> int:
+    if not HUNTER_COUNTER_PATH.exists():
+        return 0
+    try:
+        from utils.helpers import load_json_file
+        from datetime import datetime
+        data = load_json_file(HUNTER_COUNTER_PATH)
+        current_month = datetime.now().strftime("%Y-%m")
+        if data.get("month") != current_month:
+            return 0
+        return data.get("count", 0)
+    except Exception:
+        return 0
+
+def _save_hunter_count(count: int) -> None:
+    from utils.helpers import save_json_file
+    from datetime import datetime
+    save_json_file(HUNTER_COUNTER_PATH, {
+        "month": datetime.now().strftime("%Y-%m"),
+        "count": count,
+    })
+
+_hunter_calls_today: int = _load_hunter_count()
 HUNTER_MONTHLY_LIMIT: int = 25  # Free tier limit
 
 
@@ -52,6 +75,7 @@ def _search_hunter(domain: str) -> tuple[list[str], str]:
     try:
         resp = requests.get(url, params=params, timeout=10)
         _hunter_calls_today += 1
+        _save_hunter_count(_hunter_calls_today)
 
         if resp.status_code != 200:
             logger.debug(f"Hunter.io returned {resp.status_code} for {domain}")

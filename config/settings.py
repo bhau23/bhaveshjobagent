@@ -59,7 +59,7 @@ BLOCKED_COMPANIES: list[str] = [
 ]
 
 BLOCKED_TITLE_KEYWORDS: list[str] = [
-    "senior", "staff", "principal", "lead", "manager", "architect",
+    "staff", "principal", "lead", "manager", "architect",
     "director", "vp ", "vice president", "head of",
 ]
 

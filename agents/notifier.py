@@ -7,10 +7,6 @@ Includes backup to local JSON if Sheets write fails.
 
 from __future__ import annotations
 
-import json
-from datetime import datetime
-from pathlib import Path
-from typing import Optional
 
 import requests
 from loguru import logger
@@ -21,6 +17,7 @@ from config.settings import (
     TELEGRAM_BOT_TOKEN,
     TELEGRAM_CHAT_ID,
     DATA_DIR,
+    MIN_JOBS_PER_DAY,
 )
 from models.schemas import FinalJob, PipelineStats
 from utils.helpers import save_json_file, today_str
@@ -64,13 +61,12 @@ def _write_to_sheets(final_jobs: list[FinalJob], stats: PipelineStats) -> bool:
             worksheet = spreadsheet.add_worksheet(
                 title=tab_name, rows=str(len(final_jobs) + 5), cols="15"
             )
-        except Exception:
-            # Tab might already exist — use it
-            try:
+        except gspread.exceptions.APIError as e:
+            if "already exists" in str(e).lower():
                 worksheet = spreadsheet.worksheet(tab_name)
                 worksheet.clear()
-            except Exception:
-                worksheet = spreadsheet.sheet1
+            else:
+                raise
 
         # Header row
         headers = [
@@ -232,7 +228,7 @@ def _send_telegram(
         message += f"\n\n📊 [Full sheet]({sheets_url})"
 
     # Low volume alert
-    if stats.total_raw < 10:
+    if stats.total_raw < MIN_JOBS_PER_DAY:
         message = (
             f"⚠️ *Low job volume today* — only {stats.total_raw} jobs found.\n"
             f"Check logs for errors.\n\n" + message

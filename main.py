@@ -23,7 +23,7 @@ if sys.stderr.encoding != "utf-8":
 
 from loguru import logger
 
-from config.settings import LOGS_DIR, DATA_DIR, MIN_JOBS_PER_DAY
+from config.settings import LOGS_DIR, DATA_DIR
 from models.schemas import PipelineStats
 from utils.helpers import today_str
 

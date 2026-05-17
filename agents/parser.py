@@ -8,7 +8,6 @@ All filtering here is rule-based (no LLM cost).
 from __future__ import annotations
 
 import re
-from typing import Optional
 
 from loguru import logger
 
@@ -193,15 +192,15 @@ def _apply_filters(job: ParsedJob) -> tuple[bool, str]:
 
 # ── AI/ML Relevance Check ─────────────────────────────────────
 
-# Keywords that indicate the job is in AI/ML/GenAI space
-_AI_TITLE_KEYWORDS: list[str] = [
-    "ai ", " ai", "artificial intelligence", "machine learning", "ml ",
-    " ml", "deep learning", "data scien", "nlp", "natural language",
-    "computer vision", "genai", "gen ai", "generative", "llm",
-    "large language", "neural", "transformer", "rag ", "agentic",
-    "prompt engineer", "applied scien", "research scien",
-    "voice ai", "speech", "multimodal",
-]
+
+_AI_TITLE_PATTERN = re.compile(
+    r'\b(ai|ml|nlp|llm|genai|gen[\s-]?ai|generative|agentic|'
+    r'machine learning|deep learning|computer vision|'
+    r'data scien|natural language|neural|transformer|rag|'
+    r'prompt engineer|applied scien|research scien|'
+    r'voice ai|speech|multimodal|artificial intelligence)\b',
+    re.IGNORECASE
+)
 
 _AI_DESCRIPTION_KEYWORDS: list[str] = [
     "machine learning", "deep learning", "neural network", "pytorch",
@@ -228,15 +227,11 @@ def _is_ai_relevant(title: str, description: str) -> bool:
     Returns:
         True if the job appears to be AI/ML related.
     """
-    title_lower = title.lower()
-    desc_lower = description.lower()
-
-    # Check title first (most reliable signal)
-    for keyword in _AI_TITLE_KEYWORDS:
-        if keyword in title_lower:
-            return True
+    if _AI_TITLE_PATTERN.search(title):
+        return True
 
     # Check description (secondary signal — need at least 2 matches)
+    desc_lower = description.lower()
     desc_matches = sum(1 for kw in _AI_DESCRIPTION_KEYWORDS if kw in desc_lower)
     return desc_matches >= 2
 
