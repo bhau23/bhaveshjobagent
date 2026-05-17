@@ -1,0 +1,22 @@
+# Environment
+.env
+*.pyc
+__pycache__/
+.venv/
+venv/
+
+# Runtime data
+data/
+logs/
+
+# Google service account credentials
+config/service_account.json
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

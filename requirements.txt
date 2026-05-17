@@ -1,0 +1,32 @@
+# AI Job Hunter Agent — Dependencies
+# Install: pip install -r requirements.txt
+
+# Google Gemini SDK (free tier for Flash)
+google-generativeai==0.8.5
+
+# Google Cloud Vertex AI (for Gemini 3.1 Pro)
+google-cloud-aiplatform==1.75.0
+
+# Google Sheets
+gspread==6.1.4
+google-auth==2.38.0
+google-auth-oauthlib==1.2.1
+
+# Telegram
+python-telegram-bot==21.10
+
+# HTTP
+requests==2.32.3
+aiohttp==3.11.11
+
+# Environment
+python-dotenv==1.0.1
+
+# Data validation
+pydantic==2.10.5
+
+# Logging
+loguru==0.7.3
+
+# Utilities
+tenacity==9.0.0

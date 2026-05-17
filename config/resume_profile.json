@@ -1,0 +1,96 @@
+{
+  "name": "Bhavesh Kanoje",
+  "current_role": "AI Engineer",
+  "current_company": "eQOURSE",
+  "current_location": "Kota, Rajasthan, India",
+  "start_date": "January 2026",
+  "total_experience_years": 2,
+  "current_ctc_lpa": 6,
+  "target_ctc_lpa_min": 10,
+  "target_ctc_lpa_max": 18,
+  "email": "bhavesh@bhaveshai.in",
+  "github": "https://github.com/bhau23",
+  "portfolio": "https://bhaveshai.in",
+  "linkedin": "https://linkedin.com/in/bhaveshkanoje",
+  "education": {
+    "degree": "B.Tech (Honours) Artificial Intelligence",
+    "university": "CSVTU Bhilai",
+    "years": "2021-2025"
+  },
+  "certifications": [
+    "Oracle Cloud Infrastructure 2025 Generative AI Professional"
+  ],
+  "experience": [
+    {
+      "role": "AI Engineer",
+      "company": "eQOURSE",
+      "type": "Full-time",
+      "period": "January 2026 – Present",
+      "highlights": [
+        "Building production GenAI systems and data annotation pipelines",
+        "Working with LLMs, RAG architectures, and multimodal AI",
+        "Developing computer vision and NLP solutions at scale"
+      ]
+    },
+    {
+      "role": "Generative AI Intern",
+      "company": "Reality AI",
+      "type": "Internship",
+      "period": "May 2025 – November 2025",
+      "highlights": [
+        "Fine-tuned LLMs for domain-specific applications",
+        "Built RAG pipelines using LangChain and vector databases",
+        "Worked on voice AI and text-to-speech systems"
+      ]
+    },
+    {
+      "role": "Research Intern",
+      "company": "IIST (Indian Institute of Space Science and Technology)",
+      "type": "Internship",
+      "period": "February 2024 – July 2024",
+      "highlights": [
+        "Conducted research in computer vision and deep learning",
+        "Published work on anomaly detection using GANs",
+        "Developed real-time object detection systems"
+      ]
+    }
+  ],
+  "skills": {
+    "genai_llm": ["LLM Fine-tuning", "RAG", "Agentic AI", "LangChain", "LlamaIndex", "Prompt Engineering"],
+    "vector_databases": ["FAISS", "Pinecone", "ChromaDB", "Weaviate"],
+    "deep_learning": ["PyTorch", "TensorFlow", "Hugging Face Transformers", "GANs", "Diffusion Models"],
+    "computer_vision": ["YOLO", "OpenCV", "Real-time Detection", "Image Segmentation"],
+    "voice_ai": ["TTS", "Voice Cloning", "Speech Recognition"],
+    "multimodal": ["Multimodal AI", "Vision-Language Models"],
+    "cloud_mlops": ["AWS SageMaker", "Docker", "FastAPI", "GCP Vertex AI"],
+    "languages": ["Python", "JavaScript", "SQL"]
+  },
+  "top_projects": [
+    {
+      "name": "Bhavesh AI",
+      "description": "Zero-shot TTS voice cloner with 0.5B parameter Llama backbone. Clones any voice from less than 10 seconds of audio.",
+      "tech": ["Python", "Llama", "Transformers", "Streamlit"],
+      "relevance_tags": ["voice_ai", "llm", "generative_ai"]
+    },
+    {
+      "name": "Smart Parking & Surveillance System",
+      "description": "Real-time parking detection and fall detection achieving 97.47% accuracy using computer vision.",
+      "tech": ["YOLOv8", "OpenCV", "Python"],
+      "relevance_tags": ["computer_vision", "real_time", "object_detection"]
+    },
+    {
+      "name": "Anomaly Detection in CCTV",
+      "description": "GAN-based unsupervised anomaly detection model achieving 92% accuracy on surveillance footage.",
+      "tech": ["GANs", "TensorFlow", "Python"],
+      "relevance_tags": ["deep_learning", "gans", "anomaly_detection"]
+    },
+    {
+      "name": "Disaster Impact Analyzer",
+      "description": "Multimodal AI system for government disaster response assessment. Analyzes satellite imagery and text reports.",
+      "tech": ["Multimodal AI", "Python", "Computer Vision", "NLP"],
+      "url": "https://github.com/bhau23/disaster-impact-analyzer-for-enhance-govt-response",
+      "relevance_tags": ["multimodal", "computer_vision", "nlp"]
+    }
+  ],
+  "resume_text": "BHAVESH KANOJE — AI Engineer\n\nAI Engineer with 2 years of experience specializing in Generative AI, Large Language Models, RAG architectures, Agentic AI systems, and Computer Vision. Currently at eQOURSE building production GenAI systems. Oracle Cloud Infrastructure Generative AI Professional certified.\n\nEXPERIENCE:\n• AI Engineer, eQOURSE (Jan 2026–Present): Building production GenAI systems, data annotation pipelines, LLM-powered applications, and multimodal AI solutions.\n• Generative AI Intern, Reality AI (May–Nov 2025): Fine-tuned LLMs, built RAG pipelines with LangChain/LlamaIndex, developed voice AI and TTS systems.\n• Research Intern, IIST (Feb–Jul 2024): Computer vision research, GAN-based anomaly detection, real-time object detection systems.\n\nEDUCATION:\n• B.Tech (Hons) Artificial Intelligence, CSVTU Bhilai (2021–2025)\n\nSKILLS:\nGenAI/LLM: LLM Fine-tuning, RAG, Agentic AI, LangChain, LlamaIndex, Prompt Engineering\nVector DBs: FAISS, Pinecone, ChromaDB, Weaviate\nDeep Learning: PyTorch, TensorFlow, Hugging Face, GANs, Diffusion Models\nComputer Vision: YOLO, OpenCV, Real-time Detection\nVoice AI: TTS, Voice Cloning, Speech Recognition\nCloud/MLOps: AWS SageMaker, Docker, FastAPI, GCP Vertex AI\n\nPROJECTS:\n• Bhavesh AI: Zero-shot TTS voice cloner, 0.5B Llama backbone, <10s audio cloning\n• Smart Parking & Surveillance: 97.47% real-time parking + fall detection (YOLOv8)\n• Anomaly Detection in CCTV: GAN-based, 92% accuracy\n• Disaster Impact Analyzer: Multimodal AI for govt disaster response\n\nGitHub: github.com/bhau23 | Portfolio: bhaveshai.in\nCertification: Oracle Cloud Infrastructure 2025 Generative AI Professional"
+}
