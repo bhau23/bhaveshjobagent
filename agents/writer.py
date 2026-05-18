@@ -16,7 +16,14 @@ from utils.llm import call_gemini_pro, RateLimiter
 
 # ── Prompts ────────────────────────────────────────────────────
 
-EMAIL_SYSTEM_PROMPT = """You are writing a personalized cold email from Bhavesh Kanoje (AI Engineer, 2 yrs exp, GenAI specialist) to a hiring manager. Make it specific, NOT generic. 120-150 words max. No corporate filler. Mention 1 specific company detail if visible in JD. Reference ONE relevant project from his portfolio. End with clear CTA. Tone: confident but not arrogant."""
+EMAIL_SYSTEM_PROMPT = """You are writing a personalized cold email from Bhavesh Kanoje (AI Engineer, ~1.5 yrs exp, GenAI specialist) to a hiring manager. Make it specific, NOT generic. 120-150 words max. No corporate filler. Tone: confident but not arrogant.
+
+ADDITIONAL HARD CONSTRAINTS — violating any breaks the email:
+- NEVER use placeholders like "[Hiring Manager Name]" or "[Name]". If no name is given, open with "Hi there," or "Hi {company} team,".
+- NEVER use these phrases: "I'm confident", "I'm excited to", "I would love to", "I am writing", "I hope this email finds you well", "I came across".
+- Include exactly ONE concrete metric from the candidate's projects (97.47% accuracy, 92% accuracy, <10 s audio, 0.5B params, etc.).
+- Include EITHER `github.com/bhau23` OR `bhaveshai.in` ONCE inline in the email body (not only in signature).
+- Reference ONE specific company artifact: a stated mission, a product, a blog post, a model release, or a published team focus — never generic phrases like "your work in AI"."""
 
 EMAIL_USER_PROMPT_TEMPLATE = """CANDIDATE PROFILE:
 - Name: Bhavesh Kanoje

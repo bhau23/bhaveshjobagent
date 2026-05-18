@@ -16,6 +16,7 @@ from config.settings import (
     BLOCKED_TITLE_KEYWORDS,
     BLOCKED_EXPERIENCE_PHRASES,
     BLOCKED_ONSITE_LOCATIONS,
+    BLOCKED_LOCATION_COUNTRIES,
     MAX_DESCRIPTION_CHARS,
 )
 from models.schemas import RawJob, ParsedJob, RemoteType
@@ -154,6 +155,40 @@ def _is_blocked_location(location: str, remote_type: str) -> bool:
     return any(blocked in loc_lower for blocked in BLOCKED_ONSITE_LOCATIONS)
 
 
+def _is_blocked_geographic(location: str, description: str) -> bool:
+    """
+    Block roles requiring presence in countries other than India.
+
+    Logic: India-first whitelist. If location/description mentions an
+    Indian city (or India explicitly), allow. Otherwise check for
+    foreign hubs and US/EU/UK-only remote markers.
+    """
+    loc = location.lower()
+    desc = description.lower()
+    combined = f"{loc} {desc}"
+
+    # India whitelist: explicit India mention OR known Indian city.
+    india_signals = [
+        "india",
+        "bangalore", "bengaluru", "hyderabad", "mumbai", "delhi",
+        "gurgaon", "gurugram", "noida", "pune", "chennai", "kolkata",
+        "ahmedabad", "jaipur", "trivandrum", "thiruvananthapuram",
+        "kochi", "ernakulam", "indore", "coimbatore", "vishakhapatnam",
+    ]
+    if any(sig in combined for sig in india_signals):
+        return False
+
+    # Truly global remote — let the matcher decide rather than hard-block.
+    if "anywhere" in loc or "worldwide" in loc or "global" in loc:
+        return False
+
+    # Otherwise check foreign hubs / region-locked remote.
+    for blocked in BLOCKED_LOCATION_COUNTRIES:
+        if blocked in combined:
+            return True
+    return False
+
+
 def _apply_filters(job: ParsedJob) -> tuple[bool, str]:
     """
     Apply all cheap filter rules to a parsed job.
@@ -175,6 +210,9 @@ def _apply_filters(job: ParsedJob) -> tuple[bool, str]:
 
     if _is_blocked_location(job.location, job.remote_type.value):
         return False, f"Blocked onsite location: {job.location}"
+
+    if _is_blocked_geographic(job.location, job.description):
+        return False, f"Geographic restriction: {job.location}"
 
     if is_job_too_old(job.posted_date):
         return False, f"Too old ({job.posted_date}): {job.title} at {job.company}"

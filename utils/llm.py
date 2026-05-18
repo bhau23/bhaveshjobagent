@@ -95,7 +95,7 @@ def call_gemini_pro(
     system_prompt: str,
     user_prompt: str,
     temperature: float = 0.7,
-    max_output_tokens: int = 2048,
+    max_output_tokens: int = 4096,
 ) -> str:
     """
     Call Gemini 3.1 Pro via Google AI Studio.

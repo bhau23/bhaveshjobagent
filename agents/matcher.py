@@ -33,6 +33,18 @@ SYSTEM_PROMPT = """You are evaluating job-candidate fit. Be strict and honest. R
 USER_PROMPT_TEMPLATE = """CANDIDATE RESUME:
 {resume_text}
 
+HARD CONSTRAINTS — if a job VIOLATES any of these, the score MUST be capped at 40
+and the verdict MUST be "AVOID". State the violation in concerns.
+1. Requires 5+ years experience (candidate has ~1.5 years total).
+2. Location requires presence outside India (Stockholm, Berlin, Tokyo, US-only, etc.)
+   unless the role is explicitly remote and open to candidates in India.
+3. Title indicates senior leadership: Staff, Principal, Lead Engineer, Manager,
+   VP, Director, Head of, Chief.
+4. Role is customer success, sales engineering, solutions consulting, or
+   "forward deployed" (these typically need years of client-facing experience).
+5. Company is a major management consulting firm (BCG, McKinsey, Deloitte,
+   Accenture, KPMG, EY) — they hire senior consultants, not 1.5-yr engineers.
+
 {feedback_context}
 
 JOB TO EVALUATE:
@@ -41,14 +53,32 @@ Title: {title}
 Location: {location} | Remote: {remote_type}
 Description: {description}
 
-SCORING RUBRIC (total 100):
+SCORING RUBRIC (only if NO hard constraint violated, total 100):
 1. Skills overlap with GenAI/LLM/RAG/Agentic/CV/Voice AI stack (40 pts)
-2. Experience level fit (1-4 yrs expected, candidate has 2 yrs): exact match=25, close=15, off=0 (25 pts)
-3. Location preference: Remote India=15, Remote intl=15, Bangalore=12, Gurgaon/Hyd=10, other=5 (15 pts)
-4. Salary signal: if mentions equity/competitive/12+LPA range=10, unclear=6, low/services-company-vibe=0 (10 pts)
-5. Company quality signal: AI-first startup/product company=10, GCC=8, services=0 (10 pts)
+2. Experience FIT (candidate has ~1.5 yrs full-time + internships):
+   - Role asks 0-2 yrs        = 25
+   - Role asks 1-3 yrs        = 22
+   - Role asks 2-4 yrs        = 18
+   - Role asks 3+ yrs but project work aligns = 10
+   - Anything else            = 0
+3. Location FIT (15 pts):
+   - Remote-India OR India-remote-friendly = 15
+   - Bangalore/Hyderabad/Gurgaon onsite    = 10
+   - Other India city onsite               = 5
+   - Non-India with no India remote option = 0
+4. Salary signal (10 pts): explicit competitive India range or equity-heavy
+   startup = 10, unclear = 6, services-company = 0.
+5. Company quality (10 pts): AI-first startup or product company = 10,
+   established product = 8, GCC of US tech = 8, consulting = 2, services = 0.
 
-OUTPUT JSON:
+VERDICT — assign deterministically from total score (do NOT override):
+- 85-100 = STRONG_FIT
+- 70-84  = GOOD_FIT
+- 55-69  = STRETCH
+- 40-54  = WEAK_FIT
+- 0-39   = AVOID
+
+OUTPUT JSON exactly:
 {{
   "score": int 0-100,
   "skills_match": int 0-40,

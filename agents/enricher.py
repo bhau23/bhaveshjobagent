@@ -65,11 +65,11 @@ def _search_hunter(domain: str) -> tuple[list[str], str]:
         return [], ""
 
     url = "https://api.hunter.io/v2/domain-search"
+    # Note: free tier doesn't support `department` filter — would 400.
     params = {
         "domain": domain,
         "api_key": HUNTER_API_KEY,
         "limit": 5,
-        "department": "human_resources",
     }
 
     try:
@@ -87,7 +87,14 @@ def _search_hunter(domain: str) -> tuple[list[str], str]:
         emails: list[str] = []
         hiring_manager: str = ""
 
-        for entry in emails_data[:2]:  # Max 2 emails
+        # Prefer HR / executive department contacts when Hunter tags them.
+        preferred_departments = {"hr", "human_resources", "executive"}
+        prioritized = sorted(
+            emails_data,
+            key=lambda e: 0 if (e.get("department") or "").lower() in preferred_departments else 1,
+        )
+
+        for entry in prioritized[:2]:  # Max 2 emails
             email = entry.get("value", "")
             if email:
                 emails.append(email)

@@ -113,8 +113,8 @@ async def _search_serpapi(
 SERPAPI_QUERIES: list[tuple[str, str]] = [
     ("AI Engineer", "India"),
     ("Generative AI Engineer", "India"),
-    ("ML Engineer remote", "India"),
-    ("LLM Engineer", "Remote"),
+    ("ML Engineer remote India", "India"),   # "Remote" as a Google Jobs location returns 400
+    ("LLM Engineer remote India", "India"),
 ]
 
 async def _search_all_serpapi(session: aiohttp.ClientSession) -> list[RawJob]:

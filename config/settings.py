@@ -54,13 +54,27 @@ TARGET_ROLES: list[str] = [
 
 # ── Blocklists ─────────────────────────────────────────────────
 BLOCKED_COMPANIES: list[str] = [
+    # Big Indian services / IT outsourcing
     "tcs", "infosys", "wipro", "cognizant", "capgemini",
     "accenture", "hcl", "tech mahindra", "ltimindtree", "mphasis",
+    # Smaller services / staffing / body shops surfaced from real runs
+    "appit", "apetan", "seceon", "begig",
+    # Generic patterns — if the company name contains these words, skip
+    "consulting", "staffing", "talent solutions",
+    "infotech", "softech",
+    "technologies private", "tech private",
 ]
 
 BLOCKED_TITLE_KEYWORDS: list[str] = [
-    "staff", "principal", "lead", "manager", "architect",
-    "director", "vp ", "vice president", "head of",
+    "staff", "principal", "manager", "architect",
+    "director", "head of", "chief",
+    # Seniority titles — anchored to avoid false positives
+    "senior ", "sr.",       # Trailing space prevents matching "seniority"
+    "lead ",                # "Lead AI" matches; "leadership" doesn't
+    "vp", "vice president",  # bare "vp" catches "VP," and "VP "
+    # Soft signals that almost always mean 5+ years
+    "experienced ",         # "Experienced AI Engineer" pattern
+    " iv", " iii",          # Job levels like "Engineer IV", "Engineer III"
 ]
 
 BLOCKED_EXPERIENCE_PHRASES: list[str] = [
@@ -72,12 +86,41 @@ BLOCKED_ONSITE_LOCATIONS: list[str] = [
     "kota", "raipur",
 ]
 
+# Geographic restrictions: countries/regions where candidate cannot relocate
+# or roles that explicitly require non-India residency.
+BLOCKED_LOCATION_COUNTRIES: list[str] = [
+    # European hubs
+    "stockholm", "sweden", "berlin", "munich", "germany",
+    "london", "united kingdom", "england", "scotland",
+    "paris", "france", "amsterdam", "netherlands", "dublin", "ireland",
+    "barcelona", "madrid", "spain", "zurich", "switzerland",
+    # UK / EU short codes
+    "(uk)", "(u.k.)", "(u.k)", " uk ", " uk,", " uk.", " uk)", "u.k.",
+    "(eu)", "eu-only", "europe only", "emea-based", "emea only",
+    # US / Canada hubs (onsite)
+    "san francisco", "new york", "seattle", "boston", "austin",
+    "nyc", "bay area", "silicon valley", "toronto", "vancouver",
+    # US short codes
+    "(us)", "(u.s.)", " us ", " us,", " us.", " us)", "u.s.",
+    "us-based", "us only", "us-only", "usa only", "us remote", "us-remote",
+    "remote - us", "remote, us", "remote-us", "remote — us",
+    "remote usa", "remote - usa",
+    "must be based in the us", "must be located in the us",
+    "must be a us citizen", "us citizens only",
+    # APAC hubs (other than India)
+    "tokyo", "japan", "singapore", "seoul", "south korea",
+    "sydney", "melbourne", "australia",
+    # Region-locked remote
+    "north america only", "americas only", "remote - emea", "remote — emea",
+    "remote - apac",
+]
+
 # ── Pipeline Limits ────────────────────────────────────────────
 MIN_JOBS_PER_DAY: int = 50
-MAX_JOBS_AFTER_MATCH: int = 15
+MAX_JOBS_AFTER_MATCH: int = 10     # Second run: bumped from 5
 MATCH_SCORE_THRESHOLD: int = 70
-WRITER_SCORE_THRESHOLD: int = 75
-MATCHER_CONCURRENCY: int = 3
+WRITER_SCORE_THRESHOLD: int = 80   # Keep strict
+MATCHER_CONCURRENCY: int = 3       # Back to default for speed
 MAX_DESCRIPTION_CHARS: int = 2000
 JOB_MAX_AGE_DAYS: int = 14
 LLM_MAX_RETRIES: int = 3

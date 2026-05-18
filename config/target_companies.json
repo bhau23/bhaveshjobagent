@@ -2,7 +2,7 @@
   "companies": [
     {"name": "Anthropic", "slug": "anthropic", "ats": "greenhouse", "category": "us_remote"},
     {"name": "OpenAI", "slug": "openai", "ats": "greenhouse", "category": "us_remote"},
-    {"name": "Hugging Face", "slug": "hugging-face", "ats": "greenhouse", "category": "us_remote"},
+    {"name": "Hugging Face", "slug": "huggingface", "ats": "greenhouse", "category": "us_remote"},
     {"name": "Weights & Biases", "slug": "wandb", "ats": "greenhouse", "category": "us_remote"},
     {"name": "Replicate", "slug": "replicate", "ats": "greenhouse", "category": "us_remote"},
     {"name": "PostHog", "slug": "posthog", "ats": "greenhouse", "category": "us_remote"},
